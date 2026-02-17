@@ -1,0 +1,21 @@
+{
+  "name": "ftp-sync-node",
+  "version": "1.0.0",
+  "description": "Watches local directories and syncs changes to remote servers via FTP, FTPS, or SFTP",
+  "main": "file_sync.js",
+  "bin": {
+    "ftp-sync": "file_sync.js"
+  },
+  "scripts": {
+    "start": "node file_sync.js"
+  },
+  "dependencies": {
+    "chokidar": "^4.0.0",
+    "ssh2-sftp-client": "^11.0.0",
+    "basic-ftp": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.3.0"
+  },
+  "license": "MIT"
+}
