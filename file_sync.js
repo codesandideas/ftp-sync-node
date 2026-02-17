@@ -233,7 +233,7 @@ class SFTPUploader {
     try {
       const list = await this.client.list(remotePath);
       for (const entry of list) {
-        if (entry.name === '.' || entry.name === '..') continue;
+        if (entry.name === '.' || entry.name === '..' || entry.name === '.sync-manifest.json') continue;
         const fullPath = remotePath.replace(/\/+$/, '') + '/' + entry.name;
         if (entry.type === 'd') {
           const sub = await this.walkRemote(fullPath);
@@ -253,7 +253,7 @@ class SFTPUploader {
     try {
       const list = await this.client.list(remotePath);
       for (const entry of list) {
-        if (entry.name === '.' || entry.name === '..') continue;
+        if (entry.name === '.' || entry.name === '..' || entry.name === '.sync-manifest.json') continue;
         const fullPath = remotePath.replace(/\/+$/, '') + '/' + entry.name;
         if (entry.type === 'd') {
           const sub = await this.walkRemoteStats(fullPath);
@@ -430,7 +430,7 @@ class FTPUploader {
     try {
       const list = await this.client.list(remotePath);
       for (const entry of list) {
-        if (entry.name === '.' || entry.name === '..') continue;
+        if (entry.name === '.' || entry.name === '..' || entry.name === '.sync-manifest.json') continue;
         const fullPath = remotePath.replace(/\/+$/, '') + '/' + entry.name;
         if (entry.isDirectory) {
           const sub = await this.walkRemote(fullPath);
@@ -450,7 +450,7 @@ class FTPUploader {
     try {
       const list = await this.client.list(remotePath);
       for (const entry of list) {
-        if (entry.name === '.' || entry.name === '..') continue;
+        if (entry.name === '.' || entry.name === '..' || entry.name === '.sync-manifest.json') continue;
         const fullPath = remotePath.replace(/\/+$/, '') + '/' + entry.name;
         if (entry.isDirectory) {
           const sub = await this.walkRemoteStats(fullPath);
@@ -525,6 +525,9 @@ class FileSyncHandler {
   shouldIgnore(filePath) {
     const relPath = path.relative(this.localPath, filePath);
     const parts = relPath.split(path.sep);
+
+    // Always ignore the sync manifest file
+    if (parts.includes('.sync-manifest.json')) return true;
 
     for (const pattern of this.ignorePatterns) {
       if (pattern.startsWith('*')) {
