@@ -30,6 +30,9 @@ class Config {
   }
 
   static createExample(configPath) {
+    const configDir = path.dirname(path.resolve(configPath));
+    const configDirName = path.relative(process.cwd(), configDir) || path.basename(configDir);
+
     const example = {
       protocol: 'sftp',
       host: 'example.com',
@@ -37,7 +40,7 @@ class Config {
       username: 'your_username',
       password: 'your_password',
       key_file: '',
-      local_path: '/path/to/local/project',
+      local_path: process.cwd(),
       remote_path: '/path/to/remote/project',
       ignore_patterns: [
         '.git',
@@ -48,6 +51,7 @@ class Config {
         '.vscode',
         '.idea',
         '.sync-manifest.json',
+        configDirName,
       ],
       auto_create_dirs: true,
       passive_mode: true,
@@ -57,6 +61,7 @@ class Config {
     };
 
     try {
+      fs.mkdirSync(configDir, { recursive: true });
       fs.writeFileSync(configPath, JSON.stringify(example, null, 2) + '\n');
       console.log(`Created example configuration at: ${configPath}`);
       console.log('Please edit this file with your settings and run again.');
@@ -1018,17 +1023,43 @@ class FileSyncTool {
 
 // ─── CLI ───────────────────────────────────────────────────────────────────────
 
+const HELP_TEXT = `
+Usage: ftp-sync [options]
+
+Options:
+  -c, --config <path>    Path to config file (default: .ftp-sync/config.json)
+  --create-config        Create an example config file and exit
+  --test-connection      Test the connection to the remote server and exit
+  --sync                 Run a one-time bidirectional sync and exit
+  --download             Download all files from remote and exit
+  -h, --help             Show this help message and exit
+
+Examples:
+  ftp-sync                          Start watching with .ftp-sync/config.json
+  ftp-sync -c my-config.json        Start watching with a custom config
+  ftp-sync --create-config          Generate an example .ftp-sync/config.json
+  ftp-sync --test-connection        Verify credentials and connectivity
+  ftp-sync --sync                   One-time bidirectional sync
+  ftp-sync --download               Download everything from remote
+`.trim();
+
 async function main() {
   const { values } = parseArgs({
     options: {
-      config: { type: 'string', short: 'c', default: 'config.json' },
+      config: { type: 'string', short: 'c', default: '.ftp-sync/config.json' },
       'create-config': { type: 'boolean', default: false },
       'test-connection': { type: 'boolean', default: false },
       download: { type: 'boolean', default: false },
       sync: { type: 'boolean', default: false },
+      help: { type: 'boolean', short: 'h', default: false },
     },
     strict: true,
   });
+
+  if (values.help) {
+    console.log(HELP_TEXT);
+    return;
+  }
 
   const configPath = values.config;
 
